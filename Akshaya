@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Love Letter · Do You Love Me?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* prevents accidental text selection on taps */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe6f0 0%, #ffd9e8 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+        }
+
+        /* main card */
+        .love-card {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(255, 248, 250, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 64px;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 180, 200, 0.5);
+            padding: 1.6rem 1.3rem 2rem;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        /* letter envelope */
+        .letter-envelope {
+            background: #fff5e6;
+            width: 100%;
+            border-radius: 48px;
+            padding: 22px 16px;
+            box-shadow: 0 12px 0 #e6c9a8;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            text-align: center;
+            border: 2px solid #ffc49b;
+            margin-bottom: 10px;
+        }
+        .letter-envelope:active {
+            transform: scale(0.97);
+        }
+        .envelope-icon {
+            font-size: 3.4rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .letter-envelope h3 {
+            font-size: 1.7rem;
+            color: #b84c2c;
+            font-weight: 700;
+        }
+        .letter-envelope p {
+            color: #b56a3a;
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        /* white sad sticker */
+        .sad-sticker {
+            background: white;
+            border-radius: 100px;
+            padding: 8px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+            margin: 18px auto 12px;
+            border: 2px solid #ffb7c5;
+        }
+        .sad-sticker span {
+            font-size: 2rem;
+        }
+        .sad-sticker p {
+            font-weight: 600;
+            color: #c94f6f;
+            font-size: 1rem;
+        }
+
+        /* question text */
+        .question-text {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e6396e, #c9184a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin: 12px 0 18px 0;
+            letter-spacing: -0.5px;
+        }
+
+        /* button row container (relative for moving yes) */
+        .button-row {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100px;
+            margin: 10px 0;
+        }
+
+        .btn {
+            font-size: 1.7rem;
+            font-weight: bold;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.1);
+            touch-action: manipulation;
+        }
+
+        .btn-yes {
+            background: #ff4d6d;
+            color: white;
+            border-bottom: 4px solid #a11f3f;
+            position: relative;
+            transition: left 0.12s ease, top 0.12s ease;
+        }
+        .btn-no {
+            background: #9eabb3;
+            color: #2d2f36;
+            border-bottom: 4px solid #5e6a74;
+        }
+        .btn-no:active {
+            transform: translateY(2px);
+        }
+
+        /* message bubble */
+        .msg-area {
+            margin-top: 24px;
+            background: #fff0f5;
+            border-radius: 48px;
+            padding: 16px 14px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid #ffcfdf;
+            transition: all 0.2s;
+        }
+        .msg-emoji {
+            font-size: 2.2rem;
+        }
+        .msg-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #a13557;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .reset-btn {
+            margin-top: 18px;
+            background: #ffe0e8;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #bc4870;
+            cursor: pointer;
+            display: inline-block;
+            transition: 0.1s;
+        }
+        .reset-btn:active {
+            background: #ffcddb;
+        }
+
+        /* hidden helper */
+        .hidden {
+            display: none;
+        }
+
+        /* mobile fine-tune */
+        @media (max-width: 550px) {
+            .love-card {
+                padding: 1.3rem 1rem 1.6rem;
+                border-radius: 48px;
+            }
+            .question-text {
+                font-size: 1.7rem;
+            }
+            .btn {
+                font-size: 1.4rem;
+                padding: 9px 22px;
+                min-width: 110px;
+            }
+            .button-row {
+                min-height: 90px;
+            }
+            .sad-sticker p {
+                font-size: 0.85rem;
+            }
+            .msg-text {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* small animation for sticker */
+        @keyframes gentleShake {
+            0% { transform: translateX(0px);}
+            25% { transform: translateX(-3px);}
+            75% { transform: translateX(3px);}
+            100% { transform: translateX(0);}
+        }
+        .shake-soft {
+            animation: gentleShake 0.3s ease;
+        }
+        footer {
+            font-size: 0.6rem;
+            margin-top: 16px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+<div class="love-card" id="appCard">
+    <!-- LETTER (tappable) -->
+    <div class="letter-envelope" id="letterBox">
+        <span class="envelope-icon">💌📜</span>
+        <h3>Secret Letter</h3>
+        <p>✨ tap to open ✨</p>
+    </div>
+
+    <!-- DYNAMIC CONTENT: will show after letter tap (buttons, sticker, etc) -->
+    <div id="dynamicZone" style="transition: all 0.2s;"></div>
+
+    <!-- GLOBAL MESSAGE AREA -->
+    <div id="globalMessageBox" class="msg-area">
+        <div class="msg-emoji">💖</div>
+        <div class="msg-text">Tap the letter to reveal the question 💌</div>
+    </div>
+
+    <button class="reset-btn" id="resetGameBtn">⟳ reset everything</button>
+    <footer>💗 a little heart game</footer>
+</div>
+
+<script>
+    // ---------- STATE MACHINE ----------
+    // Phases:
+    // "letter"      : initial, letter not tapped
+    // "active"      : letter tapped, showing question + yes/no + white sad sticker, YES button moves away
+    // "noClicked"   : after user clicks NO -> show sad message + sad emoji, now YES stops moving & becomes clickable
+    // "finalAngry"  : after clicking YES (when allowed) -> show "Abadham cheppaku 😠" angry emoji
+    
+    let currentPhase = "letter";
+    let yesMovingEnabled = false;      // becomes true only in "active" phase
+    let noWasClicked = false;          // track if NO already clicked
+    let yesAbsolutePositioning = false; // to clean later
+    
+    // DOM elements
+    const letterElement = document.getElementById("letterBox");
+    const dynamicZone = document.getElementById("dynamicZone");
+    const globalMsgDiv = document.getElementById("globalMessageBox");
+    const resetBtn = document.getElementById("resetGameBtn");
+    
+    // Helper to set global message with emoji
+    function setGlobalMessage(text, emoji = "💬") {
+        globalMsgDiv.innerHTML = `
+            <div class="msg-emoji">${emoji}</div>
+            <div class="msg-text">${text}</div>
+        `;
+    }
+    
+    // Helper to reset everything to initial state (letter only)
+    function fullReset() {
+        currentPhase = "letter";
+        yesMovingEnabled = false;
+        noWasClicked = false;
+        
+        // clear dynamicZone
+        dynamicZone.innerHTML = "";
+        // reset any leftover inline styles from buttonRow if exists
+        const oldRow = document.getElementById("buttonRowWrapper");
+        if(oldRow) oldRow.remove();
+        
+        setGlobalMessage("Tap the letter to reveal the question 💌", "💖");
+        // small joy
+        const stickerMaybe = document.querySelector(".sad-sticker");
+        if(stickerMaybe) stickerMaybe.remove();
+        
+        // make sure letter is visible & reattach event if needed
+        letterElement.style.pointerEvents = "auto";
+        // reanimate envelope (just visual)
+        letterElement.style.transform = "scale(1)";
+    }
+    
+    // RENDER the question interface (after tapping letter)
+    function renderQuestionAndButtons() {
+        // Build HTML: question, white sad sticker, button row with YES and NO
+        dynamicZone.innerHTML = `
+            <div class="question-text">💗 Do you love me? 💗</div>
+            <div class="sad-sticker" id="mainSadSticker">
+                <span>😔🤍</span>
+                <p>white sad sticker • heart heavy</p>
+            </div>
+            <div class="button-row" id="buttonRowWrapper">
+                <button class="btn btn-yes" id="dynamicYesBtn">YES</button>
+                <button class="btn btn-no" id="dynamicNoBtn">NO</button>
+            </div>
+        `;
+        
+        const rowContainer = document.getElementById("buttonRowWrapper");
+        const yesBtn = document.getElementById("dynamicYesBtn");
+        const noBtn = document.getElementById("dynamicNoBtn");
+        
+        if (!rowContainer || !yesBtn || !noBtn) return;
+        
+        // Set up moving mechanism for YES button (only if in "active" phase & yesMovingEnabled true)
+        // We'll store moving handler references for cleanup later
+        let moveHandler = null;
+        let touchMoveHandler = null;
+        
+        // function to move YES button to random position inside container (relative)
+        function moveYesRandomly() {
+            if (!yesMovingEnabled) return;
+            if (!rowContainer || !yesBtn) return;
+            // ensure container is relative and button absolute
+            if (window.getComputedStyle(rowContainer).position !== 'relative') {
+                rowContainer.style.position = 'relative';
+                rowContainer.style.minHeight = '100px';
+            }
+            if (window.getComputedStyle(yesBtn).position !== 'absolute') {
+                yesBtn.style.position = 'absolute';
+                yesBtn.style.transition = 'left 0.1s ease, top 0.1s ease';
+                // store initial NO button static adjustment
+                noBtn.style.position = 'relative';
+                noBtn.style.margin = '0';
+                yesAbsolutePositioning = true;
+            }
+            
+            // get available area (within rowContainer padding)
+            const containerRect = rowContainer.getBoundingClientRect();
+            const btnRect = yesBtn.getBoundingClientRect();
+            const maxLeft = Math.max(5, containerRect.width - btnRect.width - 15);
+            const maxTop = Math.max(5, containerRect.height - btnRect.height - 10);
+            const randomLeft = Math.min(maxLeft, Math.random() * (maxLeft + 15));
+            const randomTop = Math.min(maxTop, Math.random() * (maxTop + 12));
+            yesBtn.style.left = `${randomLeft}px`;
+            yesBtn.style.top = `${randomTop}px`;
+        }
+        
+        // event callbacks to "dodge" click attempts: on touchstart / mousedown -> move away and prevent default click
+        const dodgeHandler = (e) => {
+            if (!yesMovingEnabled) return;
+            e.preventDefault();
+            e.stopPropagation();
+            moveYesRandomly();
+            return false;
+        };
+        
+        // attach dodging events if moving mode
+        if (yesMovingEnabled) {
+            yesBtn.addEventListener('touchstart', dodgeHandler, { passive: false });
+            yesBtn.addEventListener('mousedown', dodgeHandler);
+            // also prevent actual click while moving mode
+            const preventYesClick = (e) => {
+                if (yesMovingEnabled) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    moveYesRandomly();
+                    return false;
+                }
+            };
+            yesBtn.addEventListener('click', preventYesClick);
+            // store for cleanup? not needed but fine
+            // also initial random move
+            setTimeout(() => { if (yesMovingEnabled) moveYesRandomly(); }, 20);
+            // additional on window resize re-adjust so button inside bounds
+            window.addEventListener('resize', function onResize() {
+                if (yesMovingEnabled && yesBtn && rowContainer) {
+                    moveYesRandomly();
+                }
+            });
+        } else {
+            // If for some reason moving disabled, make sure yes button is normal (static)
+            if (yesBtn.style.position === 'absolute') {
+                yesBtn.style.position = 'relative';
+                yesBtn.style.left = 'auto';
+                yesBtn.style.top = 'auto';
+                rowContainer.style.position = '';
+                rowContainer.style.minHeight = '';
+                yesAbsolutePositioning = false;
+            }
+        }
+        
+        // ---------- NO BUTTON LOGIC ----------
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            // only works if currentPhase is "active" (letter tapped and not yet noClicked)
+            if (currentPhase === "active" && !noWasClicked) {
+                // mark that NO was clicked
+                noWasClicked = true;
+                yesMovingEnabled = false;    // YES will stop moving now
+                currentPhase = "noClicked";
+                
+                // 1. update sad sticker message & show the required text + sad emoji
+                const sadStickerDiv = document.getElementById("mainSadSticker");
+                if (sadStickerDiv) {
+                    sadStickerDiv.innerHTML = `<span>😭💔😢</span><p>white sad sticker • crying inside</p>`;
+                    sadStickerDiv.classList.add("shake-soft");
+                    setTimeout(() => sadStickerDiv.classList.remove("shake-soft"), 400);
+                }
+                
+                // 2. show msg: "Naku andharu thelusu andhuke nuvu nannu pattinchukovatle , time spend cheyatle" + sad emoji
+                setGlobalMessage(
+                    "Naku andharu thelusu 😔 andhuke nuvu nannu pattinchukovatle, time spend cheyatle 💔😭",
+                    "🥺💧"
+                );
+                
+                // 3. IMPORTANT: now allow to click YES (remove moving, make YES normal clickable)
+                if (yesBtn) {
+                    // remove dodge events: clone and replace? easier: disable moving flag, also convert to static style
+                    // Remove absolute positioning
+                    if (rowContainer) {
+                        rowContainer.style.position = '';
+                        rowContainer.style.minHeight = '';
+                    }
+                    yesBtn.style.position = 'relative';
+                    yesBtn.style.left = 'auto';
+                    yesBtn.style.top = 'auto';
+                    yesBtn.style.transition = 'none';
+                    // remove listeners? we override by new click handler without dodge.
+                    // We'll just set a new click handler after removing old ones (but clean approach)
+                    // easiest: replace yesBtn with new one keeping text? but we have reference.
+                    // To avoid duplicate events, we will re-define click on yes (remove old event listeners by cloning)
+                    const newYesBtn = yesBtn.cloneNode(true);
+                    yesBtn.parentNode.replaceChild(newYesBtn, yesBtn);
+                    const finalYesBtn = newYesBtn;
+                    const finalNoBtn = document.getElementById("dynamicNoBtn"); // still valid
+                    
+                    // update finalYesBtn style
+                    finalYesBtn.style.position = 'relative';
+                    finalYesBtn.style.left = 'auto';
+                    finalYesBtn.style.top = 'auto';
+                    finalYesBtn.classList.add("btn-yes");
+                    
+                    // attach new click handler for final YES (after no clicked)
+                    finalYesBtn.addEventListener('click', (e2) => {
+                        e2.preventDefault();
+                        if (currentPhase === "noClicked") {
+                            // show angry message "Abadham cheppaku" with angry emoji
+                            setGlobalMessage("Abadham cheppaku 😠😤💢", "😡🤬");
+                            currentPhase = "finalAngry";
+                            // Disable both buttons completely to avoid further click
+                            if (finalYesBtn) finalYesBtn.disabled = true;
+                            if (finalNoBtn) finalNoBtn.disabled = true;
+                            // also extra angry visual
+                            const angryDiv = document.createElement('div');
+                            angryDiv.style.marginTop = "12px";
+                            angryDiv.style.fontSize = "2.2rem";
+                            angryDiv.innerText = "😤💢 ABADHAM CHEPPAKU 💢😤";
+                            angryDiv.style.fontWeight = "bold";
+                            angryDiv.style.background = "#ffd9e2";
+                            angryDiv.style.borderRadius = "60px";
+                            angryDiv.style.padding = "8px";
+                            dynamicZone.appendChild(angryDiv);
+                            setTimeout(() => angryDiv.remove(), 2500);
+                        }
+                    });
+                    
+                    // also disable the previous no button styling
+                    if (finalNoBtn) {
+                        finalNoBtn.style.opacity = "0.7";
+                    }
+                    // set a little extra text hint that YES now works
+                    const hintSpan = document.createElement('div');
+                    hintSpan.style.marginTop = "12px";
+                    hintSpan.style.fontSize = "0.8rem";
+                    hintSpan.style.background = "#ffe6ef";
+                    hintSpan.style.borderRadius = "30px";
+                    hintSpan.style.padding = "6px";
+                    hintSpan.innerText = "✨ Now you can click YES ✨";
+                    dynamicZone.appendChild(hintSpan);
+                    setTimeout(() => hintSpan.remove(), 2000);
+                }
+                
+                // additional sad emoji effect in global
+                const sadExtra = document.querySelector(".msg-emoji");
+                if(sadExtra) sadExtra.style.animation = "gentleShake 0.4s";
+            }
+            else if (currentPhase === "noClicked") {
+                setGlobalMessage("Please click YES now ❤️ (NO is disabled)", "🙏");
+            }
+            else if (currentPhase === "finalAngry") {
+                setGlobalMessage("You already got the angry message! Press rese
